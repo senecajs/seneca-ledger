@@ -65,6 +65,9 @@ export type SenecaEntity<T> = T & {
   save$(): Promise<SenecaEntity<T>>
 }
 
+/** Account type. An account without a type is treated as permanent. */
+export type AccountType = 'temporary' | 'permanent'
+
 /** Account entity */
 export type AccountEntity = {
   id: string
@@ -74,6 +77,7 @@ export type AccountEntity = {
   path: string[]
   name: string
   normal: DC
+  type?: AccountType // absent => treated as permanent; never defaulted on save
   path0?: string
   path1?: string
   path2?: string
@@ -182,6 +186,7 @@ export interface CreateAccountInput {
     path?: string | string[] // Classification path. e.g ['Asset']
     name: string
     normal: DC
+    type?: AccountType // 'temporary' | 'permanent'; absent => not stored
   }
 }
 

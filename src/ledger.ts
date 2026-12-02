@@ -152,6 +152,11 @@ function ledger(this: Seneca, options: LedgerOptions) {
       return { ok: false, why: 'invalid-normal' }
     }
 
+    const type = account.type
+    if (null != type && 'temporary' !== type && 'permanent' !== type) {
+      return { ok: false, why: 'invalid-account-type' }
+    }
+
     let accountEnt = await seneca
       .entity<AccountEntity>(accountCanon)
       .data$({
@@ -163,6 +168,8 @@ function ledger(this: Seneca, options: LedgerOptions) {
         path,
         name,
         normal,
+        // Only store type when the caller sent one; never default it.
+        ...(null == type ? {} : { type }),
       })
       .save$()
 
