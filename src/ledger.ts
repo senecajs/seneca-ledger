@@ -153,7 +153,7 @@ function ledger(this: Seneca, options: LedgerOptions) {
     }
 
     const type = account.type
-    if (null != type && 'temporary' !== type && 'permanent' !== type) {
+    if (!isValidAccountType(type)) {
       return { ok: false, why: 'invalid-account-type' }
     }
 
@@ -210,6 +210,12 @@ function ledger(this: Seneca, options: LedgerOptions) {
     return { ok: true, q, list }
   }
 
+  // An absent type is valid (treated as permanent); otherwise it must be
+  // one of the known account types.
+  function isValidAccountType(type: unknown): boolean {
+    return null == type || 'temporary' === type || 'permanent' === type
+  }
+
   async function msgUpdateAccount(
     this: LedgerSeneca,
     msg: UpdateAccountInput,
@@ -224,6 +230,12 @@ function ledger(this: Seneca, options: LedgerOptions) {
 
     if (null == msg.account) {
       return { ok: false, why: 'no-account-update' }
+    }
+
+    // Reject before touching the entity so an invalid type leaves the
+    // account unchanged. Updating the type never touches entries.
+    if (!isValidAccountType(msg.account.type)) {
+      return { ok: false, why: 'invalid-account-type' }
     }
 
     await accountEnt.data$(msg.account).save$()
