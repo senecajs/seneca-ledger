@@ -377,6 +377,77 @@ function ledger(this: Seneca, options: LedgerOptions) {
     }
   }
 
+  // Load and check an equity account the caller named. Never creates one:
+  // a missing account is an error, not a cue to fall back to the default.
+  async function validateEquityAccount(
+    seneca: LedgerSeneca,
+    equityAref: string,
+    obAref: string,
+    closingAccountId?: string,
+  ): Promise<
+    { ok: true; account: SenecaEntity<AccountEntity> } | InvalidResult
+  > {
+    const equityEnt = await getAccount(seneca, accountCanon, {
+      aref: equityAref,
+    })
+
+    if (null == equityEnt) {
+      return { ok: false, why: 'equity-account-not-found' }
+    }
+
+    // Absent type means permanent, so only an explicit 'temporary' fails.
+    if ('temporary' === equityEnt.type) {
+      return { ok: false, why: 'equity-account-is-temporary' }
+    }
+
+    if (equityEnt.aref === obAref) {
+      return { ok: false, why: 'equity-account-is-opening-balance' }
+    }
+
+    if (null != closingAccountId && equityEnt.id === closingAccountId) {
+      return { ok: false, why: 'equity-account-is-closing-target' }
+    }
+
+    return { ok: true, account: equityEnt }
+  }
+
+  // Load the default equity account, creating it on first use the same way
+  // the opening balance account is created.
+  async function ensureDefaultEquityAccount(
+    seneca: LedgerSeneca,
+    org_id: string,
+    oref: string,
+  ): Promise<{ ok: true; account: AccountEntity } | InvalidResult> {
+    const equityEnt = await getAccount(seneca, accountCanon, {
+      aref: `${oref}/Equity/Retained Earnings`,
+    })
+
+    if (null != equityEnt) {
+      return { ok: true, account: equityEnt }
+    }
+
+    const createResult: CreateAccountResult | InvalidResult =
+      await seneca.post('biz:ledger,create:account', {
+        account: {
+          org_id,
+          oref,
+          path: ['Equity'],
+          name: 'Retained Earnings',
+          normal: 'credit',
+        },
+      })
+
+    if (!createResult?.ok) {
+      return {
+        ok: false,
+        why: 'equity-account-create-fail',
+        error: createResult,
+      }
+    }
+
+    return { ok: true, account: createResult.account }
+  }
+
   async function msgCloseAccount(
     this: LedgerSeneca,
     msg: CloseAccountInput,
@@ -418,6 +489,22 @@ function ledger(this: Seneca, options: LedgerOptions) {
       }
     }
 
+    const obAref =
+      msg.opening_balance_aref || `${accountEnt.oref}/Equity/Opening Balance`
+
+    // Check a caller-named equity account before anything is written.
+    if (null != msg.equity_account_aref) {
+      const equityCheck = await validateEquityAccount(
+        seneca,
+        msg.equity_account_aref,
+        obAref,
+        accountEnt.id,
+      )
+      if (!equityCheck.ok) {
+        return equityCheck
+      }
+    }
+
     const balanceResult: BalanceAccountResult | InvalidResult =
       await seneca.post('biz:ledger,balance:account', {
         account_id: accountEnt.id,
@@ -450,8 +537,16 @@ function ledger(this: Seneca, options: LedgerOptions) {
       }
     }
 
-    const obAref =
-      msg.opening_balance_aref || `${accountEnt.oref}/Equity/Opening Balance`
+    if (null == msg.equity_account_aref && 'temporary' === accountEnt.type) {
+      const equityResult = await ensureDefaultEquityAccount(
+        seneca,
+        accountEnt.org_id,
+        accountEnt.oref,
+      )
+      if (!equityResult.ok) {
+        return equityResult
+      }
+    }
 
     let obEnt: AccountEntity | null = await getAccount(seneca, accountCanon, {
       aref: obAref,
@@ -824,6 +919,23 @@ function ledger(this: Seneca, options: LedgerOptions) {
       }
     }
 
+    const obAref =
+      msg.opening_balance_aref || `${bookEnt.oref}/Equity/Opening Balance`
+
+    // Check a caller-named equity account before anything is written.
+    let equityAccountId: string | undefined
+    if (null != msg.equity_account_aref) {
+      const equityCheck = await validateEquityAccount(
+        seneca,
+        msg.equity_account_aref,
+        obAref,
+      )
+      if (!equityCheck.ok) {
+        return equityCheck
+      }
+      equityAccountId = equityCheck.account.id
+    }
+
     const [allCredits, allDebits] = await Promise.all([
       seneca
         .entity<CreditEntity>(creditCanon)
@@ -867,9 +979,6 @@ function ledger(this: Seneca, options: LedgerOptions) {
         closure_successful: true,
       }
     }
-
-    const obAref =
-      msg.opening_balance_aref || `${bookEnt.oref}/Equity/Opening Balance`
 
     let obEnt: AccountEntity | null = await getAccount(seneca, accountCanon, {
       aref: obAref,
@@ -948,6 +1057,9 @@ function ledger(this: Seneca, options: LedgerOptions) {
           target_bref: targetBookEnt?.bref,
           end: bookEnt.end,
           opening_balance_aref: obAref,
+          ...(null == equityAccountId || accountEnt.id === equityAccountId
+            ? {}
+            : { equity_account_aref: msg.equity_account_aref }),
         }),
       )
 

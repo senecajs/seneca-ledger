@@ -218,6 +218,9 @@ export interface CloseAccountInput
   target_bref?: string
   end?: number
   opening_balance_aref?: string
+  // Equity account that temporary accounts close into. Defaults to
+  // '<oref>/Equity/Retained Earnings'.
+  equity_account_aref?: string
 }
 
 /** Input for create:book message */
@@ -255,6 +258,9 @@ export interface CloseBookInput extends Omit<BookIdentifier, 'id'> {
   target_bref?: string
   end?: number
   opening_balance_aref?: string
+  // Equity account that temporary accounts close into. Defaults to
+  // '<oref>/Equity/Retained Earnings'.
+  equity_account_aref?: string
   batch_size?: number
 }
 
