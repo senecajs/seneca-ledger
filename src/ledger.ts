@@ -448,6 +448,87 @@ function ledger(this: Seneca, options: LedgerOptions) {
     return { ok: true, account: createResult.account }
   }
 
+  // Move a temporary account's balance into the equity account. Temporary
+  // accounts start each period at zero, so nothing is carried into the
+  // target book.
+  async function closeTemporaryAccount(
+    seneca: LedgerSeneca,
+    args: {
+      accountEnt: AccountEntity
+      bookEnt: BookEntity
+      targetBookEnt: BookEntity | null
+      equityEnt: AccountEntity
+      currentBalance: number
+      closingDate: number
+    },
+  ): Promise<ClosedAccount | InvalidResult> {
+    const {
+      accountEnt,
+      bookEnt,
+      targetBookEnt,
+      equityEnt,
+      currentBalance,
+      closingDate,
+    } = args
+
+    const absBalance = Math.abs(currentBalance)
+    const isDebitBalance =
+      (accountEnt.normal === 'debit' && currentBalance > 0) ||
+      (accountEnt.normal === 'credit' && currentBalance < 0)
+
+    const closingEntry: CreateEntryInput = {
+      val: absBalance,
+      desc: 'Closing Balance',
+      book_id: bookEnt.id,
+      date: closingDate,
+      kind: 'closing',
+      daref: isDebitBalance ? equityEnt.aref : accountEnt.aref,
+      caref: isDebitBalance ? accountEnt.aref : equityEnt.aref,
+    }
+
+    const closingResult: CreateEntryResult | InvalidResult = await seneca.post(
+      'biz:ledger,create:entry',
+      closingEntry,
+    )
+
+    if (!closingResult || !closingResult.ok) {
+      return { ok: false, why: 'closing-entry-failed', error: closingResult }
+    }
+
+    const verifyClosingBalance: BalanceAccountResult | InvalidResult =
+      await seneca.post('biz:ledger,balance:account', {
+        account_id: accountEnt.id,
+        book_id: bookEnt.id,
+      })
+
+    // The closing entry is saved by now, but the balance reported back
+    // must come from a successful check, not be assumed.
+    if (!verifyClosingBalance || !verifyClosingBalance.ok) {
+      return {
+        ok: false,
+        why: 'closing-balance-check-failed',
+        error: verifyClosingBalance,
+      }
+    }
+
+    return {
+      ok: true,
+      account_id: accountEnt.id,
+      aref: accountEnt.aref,
+      book_id: bookEnt.id,
+      bref: bookEnt.bref,
+      target_book_id: targetBookEnt?.id,
+      target_bref: targetBookEnt?.bref,
+      original_balance: currentBalance,
+      closing_balance: verifyClosingBalance.balance,
+      opening_balance: null,
+      opening_balance_aref: null,
+      closing_entries: [closingResult],
+      opening_entries: [],
+      closing_date: closingDate,
+    }
+  }
+
   async function msgCloseAccount(
     this: LedgerSeneca,
     msg: CloseAccountInput,
@@ -493,6 +574,7 @@ function ledger(this: Seneca, options: LedgerOptions) {
       msg.opening_balance_aref || `${accountEnt.oref}/Equity/Opening Balance`
 
     // Check a caller-named equity account before anything is written.
+    let namedEquityEnt: AccountEntity | null = null
     if (null != msg.equity_account_aref) {
       const equityCheck = await validateEquityAccount(
         seneca,
@@ -503,6 +585,7 @@ function ledger(this: Seneca, options: LedgerOptions) {
       if (!equityCheck.ok) {
         return equityCheck
       }
+      namedEquityEnt = equityCheck.account
     }
 
     const balanceResult: BalanceAccountResult | InvalidResult =
@@ -537,15 +620,28 @@ function ledger(this: Seneca, options: LedgerOptions) {
       }
     }
 
-    if (null == msg.equity_account_aref && 'temporary' === accountEnt.type) {
-      const equityResult = await ensureDefaultEquityAccount(
-        seneca,
-        accountEnt.org_id,
-        accountEnt.oref,
-      )
-      if (!equityResult.ok) {
-        return equityResult
+    if ('temporary' === accountEnt.type) {
+      let equityEnt = namedEquityEnt
+      if (null == equityEnt) {
+        const equityResult = await ensureDefaultEquityAccount(
+          seneca,
+          accountEnt.org_id,
+          accountEnt.oref,
+        )
+        if (!equityResult.ok) {
+          return equityResult
+        }
+        equityEnt = equityResult.account
       }
+
+      return closeTemporaryAccount(seneca, {
+        accountEnt,
+        bookEnt,
+        targetBookEnt,
+        equityEnt,
+        currentBalance,
+        closingDate,
+      })
     }
 
     let obEnt: AccountEntity | null = await getAccount(seneca, accountCanon, {
