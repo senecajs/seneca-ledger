@@ -1142,40 +1142,95 @@ function ledger(this: Seneca, options: LedgerOptions) {
     let failedClosures = 0
     let totalBalanceTransferred = 0
 
-    for (let i = 0; i < accountsToClose.length; i += batchSize) {
-      const batch = accountsToClose.slice(i, i + batchSize)
+    // Close a list of accounts in parallel batches of batchSize, recording
+    // each result.
+    const closeInBatches = async (list: AccountEntity[]) => {
+      for (let i = 0; i < list.length; i += batchSize) {
+        const batch = list.slice(i, i + batchSize)
 
-      const closurePromises = batch.map((accountEnt) =>
-        seneca.post('biz:ledger,close:account', {
-          account_id: accountEnt.id,
-          book_id: bookEnt.id,
-          target_book_id: targetBookEnt?.id,
-          target_bref: targetBookEnt?.bref,
-          end: bookEnt.end,
-          opening_balance_aref: obAref,
-          ...(null == equityAccountId || accountEnt.id === equityAccountId
-            ? {}
-            : { equity_account_aref: msg.equity_account_aref }),
-        }),
-      )
+        const closurePromises = batch.map((accountEnt) =>
+          seneca.post('biz:ledger,close:account', {
+            account_id: accountEnt.id,
+            book_id: bookEnt.id,
+            target_book_id: targetBookEnt?.id,
+            target_bref: targetBookEnt?.bref,
+            end: bookEnt.end,
+            opening_balance_aref: obAref,
+            ...(null == equityAccountId || accountEnt.id === equityAccountId
+              ? {}
+              : { equity_account_aref: msg.equity_account_aref }),
+          }),
+        )
 
-      const batchResults = await Promise.all(closurePromises)
+        const batchResults = await Promise.all(closurePromises)
 
-      batchResults.forEach((closeResult, idx) => {
-        const accountEnt = batch[idx]!
+        batchResults.forEach((closeResult, idx) => {
+          const accountEnt = batch[idx]!
 
-        accountClosures.push({
-          account_id: accountEnt.id,
-          result: closeResult,
+          accountClosures.push({
+            account_id: accountEnt.id,
+            result: closeResult,
+          })
+
+          if (closeResult.ok) {
+            successfulClosures++
+            totalBalanceTransferred += Math.abs(
+              closeResult.original_balance || 0,
+            )
+          } else {
+            failedClosures++
+          }
         })
+      }
+    }
 
-        if (closeResult.ok) {
-          successfulClosures++
-          totalBalanceTransferred += Math.abs(closeResult.original_balance || 0)
-        } else {
-          failedClosures++
-        }
-      })
+    // Temporary accounts close into the equity account, so they must all be
+    // closed before the equity account is carried forward. The equity
+    // account is held back and closed on its own, after everything else.
+    const equityAref =
+      msg.equity_account_aref || `${bookEnt.oref}/Equity/Retained Earnings`
+    const isEquity = (acc: AccountEntity) => acc.aref === equityAref
+
+    const temporaryAccounts = accountsToClose.filter(
+      (acc) => !isEquity(acc) && 'temporary' === acc.type,
+    )
+    const permanentAccounts = accountsToClose.filter(
+      (acc) => !isEquity(acc) && 'temporary' !== acc.type,
+    )
+
+    await closeInBatches(temporaryAccounts)
+    await closeInBatches(permanentAccounts)
+
+    // Load the equity account only now: the temporary closings may have
+    // created it, or given it its first entries in this book.
+    let totalAccounts = temporaryAccounts.length + permanentAccounts.length
+    const equityEnt = await getAccount(seneca, accountCanon, {
+      aref: equityAref,
+    })
+    if (null != equityEnt && equityEnt.aref !== obAref) {
+      const hadEntries = accountsToClose.some(isEquity)
+      const hasEntries =
+        hadEntries ||
+        0 <
+          (
+            await seneca.entity<CreditEntity>(creditCanon).list$({
+              book_id: bookEnt.id,
+              credit_id: equityEnt.id,
+              limit$: 1,
+            })
+          ).length +
+            (
+              await seneca.entity<DebitEntity>(debitCanon).list$({
+                book_id: bookEnt.id,
+                debit_id: equityEnt.id,
+                limit$: 1,
+              })
+            ).length
+
+      if (hasEntries) {
+        await closeInBatches([equityEnt])
+        totalAccounts++
+      }
     }
 
     let obCheck: OpeningBalanceCheck | null = null
@@ -1212,7 +1267,7 @@ function ledger(this: Seneca, options: LedgerOptions) {
       closing_date: bookEnt.end,
       account_closures: accountClosures,
       summary: {
-        total_accounts: accountsToClose.length,
+        total_accounts: totalAccounts,
         successful_closures: successfulClosures,
         failed_closures: failedClosures,
         total_balance_transferred: totalBalanceTransferred,
