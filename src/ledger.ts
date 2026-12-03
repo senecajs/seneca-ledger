@@ -612,7 +612,9 @@ function ledger(this: Seneca, options: LedgerOptions) {
         target_bref: targetBookEnt?.bref,
         original_balance: 0,
         closing_balance: 0,
-        opening_balance: 0,
+        // Temporary accounts carry nothing forward, so they have no
+        // opening balance at all.
+        opening_balance: 'temporary' === accountEnt.type ? null : 0,
         opening_balance_aref: null,
         closing_entries: [],
         opening_entries: [],
