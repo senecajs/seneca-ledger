@@ -1,18 +1,18 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Ledger from '..'
 import type { LedgerPlugin, BalanceTotals } from '..'
 
 test('exports', () => {
-  expect(() => require('../dist/types.js')).not.throw()
+  assert.doesNotThrow(() => require('../dist/types.js'))
 
   // The default export is typed as the full plugin, defaults and intern
   // included, and the public types are importable from the package root.
   const plugin: LedgerPlugin = Ledger
-  expect(plugin.defaults.entity.base).equal('ledger')
+  assert.equal(plugin.defaults.entity.base, 'ledger')
   const totals: BalanceTotals = plugin.intern.calcTotals(null, [], [])
-  expect(totals).equal({ creditTotal: 0, debitTotal: 0, balance: 0 })
+  assert.deepEqual(totals, { creditTotal: 0, debitTotal: 0, balance: 0 })
 })

@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Seneca from 'seneca'
 import SenecaMsgTest from 'seneca-msg-test'
@@ -36,7 +36,7 @@ const suites = {
 
 describe('ledger', () => {
   test('happy', async () => {
-    expect(LedgerDoc).exist()
+    assert.ok(null != LedgerDoc)
 
     const seneca = Seneca({ legacy: false })
       .test()

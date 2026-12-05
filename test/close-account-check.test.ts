@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import { makeSeneca } from './helper'
 
@@ -26,7 +26,7 @@ test('close:account fails when a balance check fails', async () => {
     desc: 'sale',
     date: 20220115,
   })
-  expect(entry.ok).true()
+  assert.equal(entry.ok, true)
 
   // close:account calls balance:account once for the current balance,
   // then again to check the result. Let the first call through and fail
@@ -47,6 +47,12 @@ test('close:account fails when a balance check fails', async () => {
     aref: 'o9/Asset/Cash',
     bref: 'o9/Q1/20220101',
   })
-  expect(out).include({ ok: false, why: 'closing-balance-check-failed' })
-  expect(out.error).include({ ok: false, why: 'forced-balance-failure' })
+  assert.partialDeepStrictEqual(out, {
+    ok: false,
+    why: 'closing-balance-check-failed',
+  })
+  assert.partialDeepStrictEqual(out.error, {
+    ok: false,
+    why: 'forced-balance-failure',
+  })
 })
