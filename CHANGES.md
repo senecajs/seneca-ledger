@@ -22,6 +22,11 @@ Build:
   same `dist-test` declarations on every build.
 - `prepublishOnly` runs the build. `repository.url` uses `git+https`, and
   `publishConfig.access` is `public`.
+- The tests use `node:assert/strict` instead of `@hapi/code`, which is
+  removed. `equal` is `equal` or `deepEqual`, `exist` is a null check, `true`
+  is an `equal` to `true`, `include` is `partialDeepStrictEqual`, and `throw`
+  and `not.throw` are `throws` and `doesNotThrow`. The 20 tests are the same.
+  The repository has an `.nvmrc` that selects Node.js 24.
 
 ## 0.7.0 2026-11-20
 

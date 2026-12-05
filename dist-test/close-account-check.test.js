@@ -1,8 +1,11 @@
 "use strict";
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 const node_test_1 = require("node:test");
-const code_1 = require("@hapi/code");
+const strict_1 = __importDefault(require("node:assert/strict"));
 const helper_1 = require("./helper");
 (0, node_test_1.test)('close:account fails when a balance check fails', async () => {
     const seneca = await (0, helper_1.makeSeneca)();
@@ -24,7 +27,7 @@ const helper_1 = require("./helper");
         desc: 'sale',
         date: 20220115,
     });
-    (0, code_1.expect)(entry.ok).true();
+    strict_1.default.equal(entry.ok, true);
     // close:account calls balance:account once for the current balance,
     // then again to check the result. Let the first call through and fail
     // the check.
@@ -40,7 +43,13 @@ const helper_1 = require("./helper");
         aref: 'o9/Asset/Cash',
         bref: 'o9/Q1/20220101',
     });
-    (0, code_1.expect)(out).include({ ok: false, why: 'closing-balance-check-failed' });
-    (0, code_1.expect)(out.error).include({ ok: false, why: 'forced-balance-failure' });
+    strict_1.default.partialDeepStrictEqual(out, {
+        ok: false,
+        why: 'closing-balance-check-failed',
+    });
+    strict_1.default.partialDeepStrictEqual(out.error, {
+        ok: false,
+        why: 'forced-balance-failure',
+    });
 });
 //# sourceMappingURL=close-account-check.test.js.map

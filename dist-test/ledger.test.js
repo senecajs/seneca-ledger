@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const node_test_1 = require("node:test");
-const code_1 = require("@hapi/code");
+const strict_1 = __importDefault(require("node:assert/strict"));
 const seneca_1 = __importDefault(require("seneca"));
 const seneca_msg_test_1 = __importDefault(require("seneca-msg-test"));
 // import { Maintain } from '@seneca/maintain'
@@ -34,7 +34,7 @@ const suites = {
 };
 (0, node_test_1.describe)('ledger', () => {
     (0, node_test_1.test)('happy', async () => {
-        (0, code_1.expect)(__1.default).exist();
+        strict_1.default.ok(null != __1.default);
         const seneca = (0, seneca_1.default)({ legacy: false })
             .test()
             .use('@seneca/entity')

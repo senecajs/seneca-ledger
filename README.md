@@ -578,7 +578,13 @@ The [Senecajs org](https://github.com/senecajs/) encourages open participation. 
 
 ### Running tests
 
+The tests are TypeScript and run on the Node.js test runner
+(`node:test`) with `node:assert/strict`, on Node.js 24 or later
+(`.nvmrc` selects 24). `npm run build` compiles `src/` and `test/`, and
+`npm test` runs the compiled tests in `dist-test/`:
+
 ```sh
+npm run build
 npm run test
 ```
 
