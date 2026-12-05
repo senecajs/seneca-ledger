@@ -27,6 +27,9 @@ Build:
   is an `equal` to `true`, `include` is `partialDeepStrictEqual`, and `throw`
   and `not.throw` are `throws` and `doesNotThrow`. The 20 tests are the same.
   The repository has an `.nvmrc` that selects Node.js 24.
+- The package leaves out `dist/tsconfig.tsbuildinfo`, which the build writes
+  next to the tracked build output. The release check refused to pack the
+  untracked file.
 
 ## 0.7.0 2026-11-20
 
