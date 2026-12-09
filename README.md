@@ -113,8 +113,6 @@ await seneca.post('biz:ledger,export:book,format:csv', {
 })
 ```
 
-<!--START:options-->
-
 ## More Examples
 
 See [test/](test/) for more usage examples.
@@ -133,9 +131,15 @@ If you're using this module and need help, you can:
 
 ## API
 
-### Options
+<!--START:options-->
 
-_None._
+
+## Options
+
+* `debug` : boolean <i><small>false</small></i>
+* `path.partSize` : number <i><small>3</small></i>
+* `entity.base` : string <i><small>"ledger"</small></i>
+
 
 <!--END:options-->
 
@@ -156,8 +160,8 @@ _None._
 * [biz:ledger,get:account](#-bizledgergetaccount-)
 * [biz:ledger,get:book](#-bizledgergetbook-)
 * [biz:ledger,list:account](#-bizledgerlistaccount-)
-* [biz:ledger,list:book](#-bizledgerlistbook-)
 * [biz:ledger,list:balance](#-bizledgerlistbalance-)
+* [biz:ledger,list:book](#-bizledgerlistbook-)
 * [biz:ledger,list:entry](#-bizledgerlistentry-)
 * [biz:ledger,update:account](#-bizledgerupdateaccount-)
 * [biz:ledger,update:book](#-bizledgerupdatebook-)
@@ -464,6 +468,13 @@ List ledger accounts that belong to an organisation (`org_id` or `oref`). If nei
 
 
 ----------
+### &laquo; `biz:ledger,list:balance` &raquo;
+
+Not yet implemented.
+
+
+
+----------
 ### &laquo; `biz:ledger,list:book` &raquo;
 
 List accounting periods (books) that belong to an organisation (`org_id` or `oref`). If neither is given, all books are listed.
@@ -482,13 +493,6 @@ List accounting periods (books) that belong to an organisation (`org_id` or `ore
   list: 'array of book entities'
 }
 ```
-
-
-----------
-### &laquo; `biz:ledger,list:balance` &raquo;
-
-Not yet implemented.
-
 
 
 ----------
