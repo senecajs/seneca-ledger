@@ -539,6 +539,25 @@ function ledger(this: Seneca, options: LedgerOptions) {
     }
   }
 
+  // True when any of the accounts has a non-zero balance in the book, using
+  // the same balance close:account will close.
+  async function anyNonZeroBalance(
+    seneca: LedgerSeneca,
+    accounts: AccountEntity[],
+    book_id: string,
+  ): Promise<boolean> {
+    const balances: (BalanceAccountResult | InvalidResult)[] =
+      await Promise.all(
+        accounts.map((accountEnt) =>
+          seneca.post('biz:ledger,balance:account', {
+            account_id: accountEnt.id,
+            book_id,
+          }),
+        ),
+      )
+    return balances.some((result) => result.ok && 0 !== result.balance)
+  }
+
   async function msgCloseAccount(
     this: LedgerSeneca,
     msg: CloseAccountInput,
@@ -1209,6 +1228,24 @@ function ledger(this: Seneca, options: LedgerOptions) {
     const permanentAccounts = accountsToClose.filter(
       (acc) => !isEquity(acc) && 'temporary' !== acc.type,
     )
+
+    // Create the default equity account once, before the temporary accounts
+    // close in parallel: otherwise each parallel close:account finds none
+    // and creates its own. A named equity account was validated above and
+    // is never created; nor is the default when nothing will close into it.
+    if (
+      null == msg.equity_account_aref &&
+      (await anyNonZeroBalance(seneca, temporaryAccounts, bookEnt.id))
+    ) {
+      const equityResult = await ensureDefaultEquityAccount(
+        seneca,
+        bookEnt.org_id,
+        bookEnt.oref,
+      )
+      if (!equityResult.ok) {
+        return equityResult
+      }
+    }
 
     await closeInBatches(temporaryAccounts)
     await closeInBatches(permanentAccounts)
