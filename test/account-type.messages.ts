@@ -324,6 +324,63 @@ export default {
       verify: accountHasNoType,
     },
 
+    // --- update:account with type null stores no type, keeps an existing one ---
+
+    {
+      name: 'at-update-untyped-null-type',
+      pattern: 'update:account',
+      params: { aref: 'o2/Expense/Rent', account: { type: null } },
+      out: { ok: true, account: { id: 'at-a2', aref: 'o2/Expense/Rent' } },
+      verify: accountHasNoType,
+    },
+
+    {
+      name: 'at-get-untyped-after-null-type',
+      pattern: 'get:account',
+      params: { id: 'at-a2' },
+      out: { ok: true, account: { id: 'at-a2', aref: 'o2/Expense/Rent' } },
+      verify: accountHasNoType,
+    },
+
+    {
+      name: 'at-create-travel',
+      pattern: 'create:account',
+      params: {
+        account: {
+          id$: 'at-a4',
+          oref: 'o2',
+          path: 'Expense',
+          name: 'Travel',
+          normal: 'debit',
+          type: 'temporary',
+        },
+      },
+      out: {
+        ok: true,
+        account: { id: 'at-a4', aref: 'o2/Expense/Travel', type: 'temporary' },
+      },
+    },
+
+    {
+      name: 'at-update-typed-null-type',
+      pattern: 'update:account',
+      params: { aref: 'o2/Expense/Travel', account: { type: null } },
+      out: {
+        ok: true,
+        account: { id: 'at-a4', aref: 'o2/Expense/Travel', type: 'temporary' },
+      },
+    },
+
+    {
+      name: 'at-get-typed-after-null-type',
+      pattern: 'get:account',
+      params: { id: 'at-a4' },
+      out: {
+        ok: true,
+        account: { id: 'at-a4', aref: 'o2/Expense/Travel', type: 'temporary' },
+      },
+    },
+
     // --- changing the type does not create, change or remove entries ---
 
     {

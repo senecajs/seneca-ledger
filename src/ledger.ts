@@ -238,7 +238,10 @@ function ledger(this: Seneca, options: LedgerOptions) {
       return { ok: false, why: 'invalid-account-type' }
     }
 
-    await accountEnt.data$(msg.account).save$()
+    // As in create:account, a null or undefined type means "no type" and is
+    // never stored, so an existing type is kept.
+    const { type, ...otherFields } = msg.account
+    await accountEnt.data$(null == type ? otherFields : msg.account).save$()
 
     return { ok: true, account: accountEnt.data$(false) }
   }
