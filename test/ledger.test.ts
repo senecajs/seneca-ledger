@@ -20,6 +20,7 @@ import BookSingleMessages from './book-single.messages'
 import BookIsolationMessages from './book-isolation.messages'
 import EntryValidationMessages from './entry-validation.messages'
 import AccountTypeMessages from './account-type.messages'
+import AccountTypeClosingMessages from './account-type-closing.messages'
 
 // Each suite runs against its own fresh seneca instance so test contexts stay
 // isolated. The lifecycle suite is the only intentionally ordered, stateful
@@ -34,6 +35,7 @@ const suites = {
   'book-isolation': BookIsolationMessages,
   'entry-validation': EntryValidationMessages,
   'account-type': AccountTypeMessages,
+  'account-type-closing': AccountTypeClosingMessages,
 }
 
 describe('ledger', () => {
