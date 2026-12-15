@@ -275,6 +275,11 @@ function ledger(this: Seneca, options: LedgerOptions) {
     let credits = await seneca.entity<CreditEntity>(creditCanon).list$(cq)
     let debits = await seneca.entity<DebitEntity>(debitCanon).list$(dq)
 
+    if (true === msg.pre_closing) {
+      credits = excludeClosingEntries(credits)
+      debits = excludeClosingEntries(debits)
+    }
+
     let totals = calcTotals(accountEnt, credits, debits)
     const currUnixTime = Date.now()
 
@@ -1558,6 +1563,14 @@ async function getAccount(
   }
 
   return accountEnt
+}
+
+// Drop closing entries so a closed period can be reported as it stood
+// before closing. Opening and standard entries are kept.
+function excludeClosingEntries<T extends { kind?: EntryKind }>(
+  entries: T[],
+): T[] {
+  return entries.filter((entry) => entry.kind !== 'closing')
 }
 
 function calcTotals(

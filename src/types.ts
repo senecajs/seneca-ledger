@@ -205,6 +205,9 @@ export interface UpdateAccountInput extends AccountIdentifier {
 export interface BalanceAccountInput
   extends Omit<AccountIdentifier, 'id'>, Omit<BookIdentifier, 'id'> {
   save?: boolean // true => save to ledger/balance (not implemented yet)
+  // true => ignore entries of kind 'closing' in this book, giving the
+  // balance as it stood before the period was closed.
+  pre_closing?: boolean
 }
 
 /** Input for export:account,format:csv message */
