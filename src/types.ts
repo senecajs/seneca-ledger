@@ -65,6 +65,9 @@ export type SenecaEntity<T> = T & {
   save$(): Promise<SenecaEntity<T>>
 }
 
+/** Account type. An account without a type is treated as permanent. */
+export type AccountType = 'temporary' | 'permanent'
+
 /** Account entity */
 export type AccountEntity = {
   id: string
@@ -74,6 +77,7 @@ export type AccountEntity = {
   path: string[]
   name: string
   normal: DC
+  type?: AccountType // absent => treated as permanent; never defaulted on save
   path0?: string
   path1?: string
   path2?: string
@@ -182,6 +186,7 @@ export interface CreateAccountInput {
     path?: string | string[] // Classification path. e.g ['Asset']
     name: string
     normal: DC
+    type?: AccountType // 'temporary' | 'permanent'; absent => not stored
   }
 }
 
@@ -200,6 +205,9 @@ export interface UpdateAccountInput extends AccountIdentifier {
 export interface BalanceAccountInput
   extends Omit<AccountIdentifier, 'id'>, Omit<BookIdentifier, 'id'> {
   save?: boolean // true => save to ledger/balance (not implemented yet)
+  // true => ignore entries of kind 'closing' in this book, giving the
+  // balance as it stood before the period was closed.
+  pre_closing?: boolean
 }
 
 /** Input for export:account,format:csv message */
@@ -213,6 +221,9 @@ export interface CloseAccountInput
   target_bref?: string
   end?: number
   opening_balance_aref?: string
+  // Equity account that temporary accounts close into. Defaults to
+  // '<oref>/Equity/Retained Earnings'.
+  equity_account_aref?: string
 }
 
 /** Input for create:book message */
@@ -250,6 +261,9 @@ export interface CloseBookInput extends Omit<BookIdentifier, 'id'> {
   target_bref?: string
   end?: number
   opening_balance_aref?: string
+  // Equity account that temporary accounts close into. Defaults to
+  // '<oref>/Equity/Retained Earnings'.
+  equity_account_aref?: string
   batch_size?: number
 }
 
