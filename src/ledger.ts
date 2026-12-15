@@ -434,8 +434,9 @@ function ledger(this: Seneca, options: LedgerOptions) {
       return { ok: true, account: equityEnt }
     }
 
-    const createResult: CreateAccountResult | InvalidResult =
-      await seneca.post('biz:ledger,create:account', {
+    const createResult: CreateAccountResult | InvalidResult = await seneca.post(
+      'biz:ledger,create:account',
+      {
         account: {
           org_id,
           oref,
@@ -443,7 +444,8 @@ function ledger(this: Seneca, options: LedgerOptions) {
           name: 'Retained Earnings',
           normal: 'credit',
         },
-      })
+      },
+    )
 
     if (!createResult?.ok) {
       return {
