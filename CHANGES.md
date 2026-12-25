@@ -20,6 +20,8 @@ Build:
 
 - `test/tsconfig.json` sets `checkers: 1`, so that TypeScript 7 writes the
   same `dist-test` declarations on every build.
+- The build uses TypeScript 7.1.2 exactly, so that a new compiler release
+  does not change the committed build output.
 - `prepublishOnly` runs the build. `repository.url` uses `git+https`, and
   `publishConfig.access` is `public`.
 - The tests use `node:assert/strict` instead of `@hapi/code`, which is
