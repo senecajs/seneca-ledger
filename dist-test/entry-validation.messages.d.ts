@@ -42,17 +42,17 @@ declare const _default: {
             basecur?: undefined;
             baserate?: undefined;
             kind?: undefined;
-            credit?: undefined;
+            aref?: undefined;
             debit?: undefined;
+            credit?: undefined;
             id?: undefined;
             oref?: undefined;
+            bref?: undefined;
             daref?: undefined;
             caref?: undefined;
             val?: undefined;
             desc?: undefined;
             date?: undefined;
-            aref?: undefined;
-            bref?: undefined;
         };
         out: {
             ok: boolean;
@@ -61,11 +61,11 @@ declare const _default: {
                 bref: string;
                 end?: undefined;
             };
+            why?: undefined;
             credits?: undefined;
             debits?: undefined;
             credit?: undefined;
             debit?: undefined;
-            why?: undefined;
         };
     } | {
         name: string;
@@ -83,17 +83,17 @@ declare const _default: {
             basecur?: undefined;
             baserate?: undefined;
             kind?: undefined;
-            credit?: undefined;
+            aref?: undefined;
             debit?: undefined;
+            credit?: undefined;
             id?: undefined;
             oref?: undefined;
+            bref?: undefined;
             daref?: undefined;
             caref?: undefined;
             val?: undefined;
             desc?: undefined;
             date?: undefined;
-            aref?: undefined;
-            bref?: undefined;
         };
         out: {
             ok: boolean;
@@ -102,11 +102,11 @@ declare const _default: {
                 bref: string;
                 end?: undefined;
             };
-            credits?: undefined;
-            debits?: undefined;
-            credit?: undefined;
-            debit?: undefined;
             why?: undefined;
+            credits?: undefined;
+            debits?: undefined;
+            credit?: undefined;
+            debit?: undefined;
         };
     } | {
         name: string;
@@ -124,10 +124,10 @@ declare const _default: {
             basecur?: undefined;
             baserate?: undefined;
             kind?: undefined;
-            book?: undefined;
-            credit?: undefined;
-            debit?: undefined;
             aref?: undefined;
+            debit?: undefined;
+            credit?: undefined;
+            book?: undefined;
         };
         out: {
             ok: boolean;
@@ -153,11 +153,11 @@ declare const _default: {
             basecur?: undefined;
             baserate?: undefined;
             kind?: undefined;
-            book?: undefined;
-            credit?: undefined;
+            aref?: undefined;
             debit?: undefined;
+            credit?: undefined;
+            book?: undefined;
             val?: undefined;
-            aref?: undefined;
         };
         out: {
             ok: boolean;
@@ -183,11 +183,11 @@ declare const _default: {
             basecur?: undefined;
             baserate?: undefined;
             kind?: undefined;
-            book?: undefined;
-            credit?: undefined;
-            debit?: undefined;
-            desc?: undefined;
             aref?: undefined;
+            debit?: undefined;
+            credit?: undefined;
+            book?: undefined;
+            desc?: undefined;
         };
         out: {
             ok: boolean;
@@ -213,11 +213,11 @@ declare const _default: {
             basecur?: undefined;
             baserate?: undefined;
             kind?: undefined;
-            book?: undefined;
-            credit?: undefined;
-            debit?: undefined;
-            date?: undefined;
             aref?: undefined;
+            debit?: undefined;
+            credit?: undefined;
+            book?: undefined;
+            date?: undefined;
         };
         out: {
             ok: boolean;
@@ -244,10 +244,10 @@ declare const _default: {
             basecur: string;
             baserate: number;
             kind?: undefined;
-            book?: undefined;
-            credit?: undefined;
-            debit?: undefined;
             aref?: undefined;
+            debit?: undefined;
+            credit?: undefined;
+            book?: undefined;
         };
         out: {
             ok: boolean;
@@ -273,10 +273,10 @@ declare const _default: {
                 daref?: undefined;
                 book_id?: undefined;
             };
+            why?: undefined;
             credits?: undefined;
             debits?: undefined;
             book?: undefined;
-            why?: undefined;
         };
     } | {
         name: string;
@@ -294,10 +294,10 @@ declare const _default: {
             desc: string;
             date: number;
             kind: string;
-            book?: undefined;
-            credit?: undefined;
-            debit?: undefined;
             aref?: undefined;
+            debit?: undefined;
+            credit?: undefined;
+            book?: undefined;
         };
         out: {
             ok: boolean;
@@ -323,10 +323,10 @@ declare const _default: {
                 daref?: undefined;
                 book_id?: undefined;
             };
+            why?: undefined;
             credits?: undefined;
             debits?: undefined;
             book?: undefined;
-            why?: undefined;
         };
     } | {
         name: string;
@@ -337,9 +337,10 @@ declare const _default: {
             baserate?: undefined;
             kind?: undefined;
             bref: string;
-            book?: undefined;
-            credit?: undefined;
+            aref?: undefined;
             debit?: undefined;
+            credit?: undefined;
+            book?: undefined;
             id?: undefined;
             oref?: undefined;
             daref?: undefined;
@@ -347,7 +348,6 @@ declare const _default: {
             val?: undefined;
             desc?: undefined;
             date?: undefined;
-            aref?: undefined;
         };
         out: {
             ok: boolean;
@@ -368,16 +368,16 @@ declare const _default: {
             kind?: undefined;
             oref: string;
             bref: string;
-            book?: undefined;
-            credit?: undefined;
+            aref?: undefined;
             debit?: undefined;
+            credit?: undefined;
+            book?: undefined;
             id?: undefined;
             daref?: undefined;
             caref?: undefined;
             val?: undefined;
             desc?: undefined;
             date?: undefined;
-            aref?: undefined;
         };
         out: {
             ok: boolean;
@@ -410,6 +410,7 @@ declare const _default: {
             date?: undefined;
         };
         out: {
+            why?: undefined;
             ok: boolean;
             credits: {
                 val: number;
@@ -420,7 +421,6 @@ declare const _default: {
             book?: undefined;
             credit?: undefined;
             debit?: undefined;
-            why?: undefined;
         };
     } | {
         name: string;
@@ -444,6 +444,7 @@ declare const _default: {
             date?: undefined;
         };
         out: {
+            why?: undefined;
             ok: boolean;
             credits: never[];
             debits: {
@@ -454,7 +455,6 @@ declare const _default: {
             book?: undefined;
             credit?: undefined;
             debit?: undefined;
-            why?: undefined;
         };
     } | {
         name: string;
@@ -464,6 +464,7 @@ declare const _default: {
             basecur?: undefined;
             baserate?: undefined;
             kind?: undefined;
+            aref?: undefined;
             id: string;
             oref: string;
             bref: string;
@@ -479,19 +480,21 @@ declare const _default: {
             book?: undefined;
             daref?: undefined;
             caref?: undefined;
-            aref?: undefined;
         };
         out: {
+            why?: undefined;
+            credits?: undefined;
+            debits?: undefined;
             ok: boolean;
             credit: {
                 baseval?: undefined;
                 basecur?: undefined;
                 baserate?: undefined;
                 kind?: undefined;
+                date?: undefined;
                 val: number;
                 desc: string;
                 caref: string;
-                date?: undefined;
                 book_id?: undefined;
             };
             debit: {
@@ -499,16 +502,13 @@ declare const _default: {
                 basecur?: undefined;
                 baserate?: undefined;
                 kind?: undefined;
+                date?: undefined;
                 val: number;
                 desc: string;
                 daref: string;
-                date?: undefined;
                 book_id?: undefined;
             };
-            credits?: undefined;
-            debits?: undefined;
             book?: undefined;
-            why?: undefined;
         };
     } | {
         name: string;
@@ -518,6 +518,9 @@ declare const _default: {
             basecur?: undefined;
             baserate?: undefined;
             kind?: undefined;
+            aref?: undefined;
+            debit?: undefined;
+            credit?: undefined;
             id: string;
             oref: string;
             bref: string;
@@ -527,21 +530,21 @@ declare const _default: {
             desc: string;
             date: number;
             book?: undefined;
-            credit?: undefined;
-            debit?: undefined;
-            aref?: undefined;
         };
         out: {
+            why?: undefined;
+            credits?: undefined;
+            debits?: undefined;
             ok: boolean;
             credit: {
                 baseval?: undefined;
                 basecur?: undefined;
                 baserate?: undefined;
                 kind?: undefined;
-                val: number;
-                caref?: undefined;
-                desc?: undefined;
                 date?: undefined;
+                desc?: undefined;
+                caref?: undefined;
+                val: number;
                 book_id?: undefined;
             };
             debit: {
@@ -549,16 +552,13 @@ declare const _default: {
                 basecur?: undefined;
                 baserate?: undefined;
                 kind?: undefined;
-                val: number;
-                daref?: undefined;
-                desc?: undefined;
                 date?: undefined;
+                desc?: undefined;
+                daref?: undefined;
+                val: number;
                 book_id?: undefined;
             };
-            credits?: undefined;
-            debits?: undefined;
             book?: undefined;
-            why?: undefined;
         };
     } | {
         name: string;
@@ -568,38 +568,38 @@ declare const _default: {
             basecur?: undefined;
             baserate?: undefined;
             kind?: undefined;
+            aref?: undefined;
+            debit?: undefined;
+            credit?: undefined;
             book: {
                 time?: undefined;
+                end?: undefined;
                 id$: string;
                 oref: string;
                 name: string;
                 start: number;
-                end?: undefined;
             };
-            credit?: undefined;
-            debit?: undefined;
             id?: undefined;
             oref?: undefined;
+            bref?: undefined;
             daref?: undefined;
             caref?: undefined;
             val?: undefined;
             desc?: undefined;
             date?: undefined;
-            aref?: undefined;
-            bref?: undefined;
         };
         out: {
+            why?: undefined;
+            credits?: undefined;
+            debits?: undefined;
             ok: boolean;
             book: {
                 id: string;
                 bref: string;
                 end: number;
             };
-            credits?: undefined;
-            debits?: undefined;
             credit?: undefined;
             debit?: undefined;
-            why?: undefined;
         };
     } | {
         name: string;
@@ -609,6 +609,10 @@ declare const _default: {
             basecur?: undefined;
             baserate?: undefined;
             kind?: undefined;
+            aref?: undefined;
+            debit?: undefined;
+            credit?: undefined;
+            book?: undefined;
             id: string;
             oref: string;
             bref: string;
@@ -617,39 +621,35 @@ declare const _default: {
             val: number;
             desc: string;
             date: number;
-            book?: undefined;
-            credit?: undefined;
-            debit?: undefined;
-            aref?: undefined;
         };
         out: {
+            why?: undefined;
+            credits?: undefined;
+            debits?: undefined;
+            book?: undefined;
             ok: boolean;
             credit: {
                 baseval?: undefined;
                 basecur?: undefined;
                 baserate?: undefined;
                 kind?: undefined;
+                date?: undefined;
+                desc?: undefined;
+                caref?: undefined;
                 val: number;
                 book_id: string;
-                caref?: undefined;
-                desc?: undefined;
-                date?: undefined;
             };
             debit: {
                 baseval?: undefined;
                 basecur?: undefined;
                 baserate?: undefined;
                 kind?: undefined;
+                date?: undefined;
+                desc?: undefined;
+                daref?: undefined;
                 val: number;
                 book_id: string;
-                daref?: undefined;
-                desc?: undefined;
-                date?: undefined;
             };
-            credits?: undefined;
-            debits?: undefined;
-            book?: undefined;
-            why?: undefined;
         };
     })[];
 };
